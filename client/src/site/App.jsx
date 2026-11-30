@@ -9,6 +9,7 @@ import f5 from '../assets/face/img5.webp';
 import { img } from '../lib/assets.js';
 import { steps, who, features, journey, testimonials, plans, contact, socials } from '../data/landing.js';
 import { useSubmit } from '../lib/useSubmit.js';
+import { validateContact } from '../lib/api.js';
 import LiveUpload from '../components/LiveUpload.jsx';
 import ChartArt from '../components/ChartArt.jsx';
 import LiveImage from '../components/LiveImage.jsx';
@@ -831,7 +832,7 @@ function CField({ id, label, Icon, type = 'text', area, req, err, auto, children
 }
 
 function Contact({ on }) {
-  const { status, error, fields, submit } = useSubmit('/api/contact');
+  const { status, error, fields, submit } = useSubmit('/api/contact', validateContact);
   const [count, setCount] = useState(0);
   const onSubmit = (e) => { e.preventDefault(); submit(Object.fromEntries(new FormData(e.currentTarget))); };
   const fieldErrors = Object.keys(fields).length > 0;

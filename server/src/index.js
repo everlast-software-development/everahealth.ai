@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import contactRouter from './routes/contact.js';
 import newsletterRouter from './routes/newsletter.js';
+import { verifyMailer } from './lib/mailer.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -39,8 +40,17 @@ const formLimiter = rateLimit({
   message: { message: 'Too many attempts. Wait a few minutes and try again.' },
 });
 
+// The contact form sends a real email: at most 5 messages per IP per hour on top of the limit above
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { message: 'You’ve sent several messages already. Please try again later.' },
+});
+
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
-app.use('/api/contact', formLimiter, contactRouter);
+app.use('/api/contact', formLimiter, contactLimiter, contactRouter);
 app.use('/api/newsletter', formLimiter, newsletterRouter);
 app.use('/api', (_req, res) => res.status(404).json({ message: 'Not found.' }));
 
@@ -61,4 +71,7 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ message: 'Something went wrong on our side. Try again in a moment.' });
 });
 
-app.listen(PORT, () => console.log(`Evera API running on http://localhost:${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Evera API running on http://localhost:${PORT}`);
+  verifyMailer(); // logs whether the SMTP server accepts the connection and login
+});

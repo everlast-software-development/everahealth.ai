@@ -3,6 +3,18 @@
 const BASE = import.meta.env.VITE_API_URL || '';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE = /^\+?[0-9\s\-()]{7,20}$/;
+
+// The contact form's rules, the same as the server's (server/src/lib/validate.js)
+export function validateContact(v) {
+  const f = {};
+  const s = (k) => String(v[k] || '').trim();
+  if (s('name').length < 2) f.name = 'Enter your name.';
+  if (!EMAIL.test(s('email'))) f.email = 'Enter an email address like name@example.com.';
+  if (s('phone') && !PHONE.test(s('phone'))) f.phone = 'Enter a phone number like +971 50 123 4567.';
+  if (s('message').length < 10) f.message = 'Write at least 10 characters so we know how to help.';
+  return f;
+}
 
 // Preview build: no server, so check the basics and pretend it worked
 async function fakePost(path, body) {

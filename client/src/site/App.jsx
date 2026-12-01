@@ -19,6 +19,7 @@ import StoreButtons from '../components/StoreButtons.jsx';
 import { DownloadProvider, useDownload } from '../lib/download.jsx';
 import EveraHero from './EveraHero.jsx';
 import EveraHeader from './EveraHeader.jsx';
+import AppShowcase from './AppShowcase.jsx';
 import bg from '../assets/video/evera-bg.jpg';
 import whoFull from '../assets/live/who-full.webp';
 import landDots from '../assets/globe/land-dots.json';
@@ -993,7 +994,7 @@ function Final({ on, go }) {
 
 /* the sections that turn through steps, and how many */
 const STEP_N = { 'How it works': steps.length, 'Face scan': CAPS.length, 'Features': FEATS.length };
-const SECTIONS = [['Home', EveraHero], ['How it works', Care], ['About', About], ['Face scan', Scan], ['Features', Features], ['Free analysis', Analysis], ['Testimonials', Voices], ['Pricing', Pricing], ['Contact', Contact], ['Join', Final]];
+const SECTIONS = [['Home', EveraHero], ['How it works', Care], ['About', About], ['Face scan', Scan], ['Features', Features], ['Free analysis', Analysis], ['Testimonials', Voices], ['Pricing', Pricing], ['Contact', Contact], ['Get the app', AppShowcase], ['Join', Final]];
 
 /* ---------- the navigation model ----------
    ≥ 1024px: the full-screen slider (one gesture = one section, the track pushes).

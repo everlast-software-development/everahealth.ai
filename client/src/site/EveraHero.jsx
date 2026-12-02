@@ -236,6 +236,17 @@ export default function EveraHero({ on, onDownload, go }) {
     ro.observe(d); return () => ro.disconnect();
   }, []);
 
+  // small screens: the background video only plays while the hero is on screen (decoding it under the other sections made scrolling stutter)
+  useEffect(() => {
+    const v = videoRef.current, root = rootRef.current;
+    if (!v || !root || !smallScreen() || typeof IntersectionObserver === 'undefined') return undefined;
+    let held = false;   // paused by us (not by the intro), so only we resume it
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting && !v.paused) { v.pause(); held = true; }
+      else if (e.isIntersecting && held) { held = false; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    });
+    io.observe(root); return () => io.disconnect();
+  }, []);
   const others = Object.keys(QUESTIONS).filter((k) => k !== chat.key);
   const talking = chat.phase === 'think' || chat.phase === 'type' || speech.speaking;
 

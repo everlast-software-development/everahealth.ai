@@ -783,7 +783,16 @@ function Globe({ on }) {
   useEffect(() => {
     if (!on || !vis || reduced) return;
     let raf, last = performance.now();
+    /* small screens: the globe holds still while the page is being scrolled (so the scroll gets the whole frame),
+       and draws at most 30 times a second the rest of the time */
+    const small = matchMedia(SMALL_Q).matches;
+    let scrolling = 0, lastPaint = 0;
+    const onScroll = () => { scrolling = performance.now(); };
+    if (small) addEventListener('scroll', onScroll, { passive: true });
     const tick = (now) => {
+      if (small && now - scrolling < 180) { last = now; raf = requestAnimationFrame(tick); return; }   // paused, time stands still
+      if (small && now - lastPaint < 32) { raf = requestAnimationFrame(tick); return; }                 // 30 fps
+      lastPaint = now;
       const s = st.current; s.t += Math.min(0.05, (now - last) / 1000); last = now;
       if (!s.drag) {
         s.lon = normLon(s.lon + s.vl); s.lat = clampLat(s.lat + s.vp); s.vl *= 0.94; s.vp *= 0.94;
@@ -792,7 +801,7 @@ function Globe({ on }) {
       paint(); raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', onScroll); };
   }, [on, vis, reduced, paint]);
 
   const k = () => 180 / (Math.PI * Math.min(st.current.W, st.current.H) * 0.42);   // pixels → degrees
@@ -1037,7 +1046,10 @@ function Site() {
       { rootMargin: '-10% 0px -20% 0px' });
     slots.forEach((x) => io.observe(x));
     const root = document.documentElement;
-    const onScroll = () => {
+    let tick = 0;
+    const onScroll = () => { if (!tick) tick = requestAnimationFrame(measure); };   // at most once per frame
+    const measure = () => {
+      tick = 0;
       // the header: a bar once the page has left its top, with the reading progress along its lower edge
       setStuck(scrollY > 24);
       root.style.setProperty('--page-p', Math.min(1, Math.max(0, scrollY / Math.max(1, root.scrollHeight - innerHeight))).toFixed(4));
@@ -1054,8 +1066,8 @@ function Site() {
         return next;
       });
     };
-    addEventListener('scroll', onScroll, { passive: true }); onScroll();
-    return () => { io.disconnect(); removeEventListener('scroll', onScroll); setVis([]); setStuck(false); };
+    addEventListener('scroll', onScroll, { passive: true }); measure();
+    return () => { io.disconnect(); removeEventListener('scroll', onScroll); cancelAnimationFrame(tick); setVis([]); setStuck(false); };
   }, [small]);
 
   // ≤ 1023px: picking a step scrolls to the middle of that step's stretch of its section
@@ -1067,7 +1079,23 @@ function Site() {
   // one gesture = one section, with a smooth push; nothing else scrolls
   const go = useCallback((i, fromGesture = false) => {
     if (matchMedia(SMALL_Q).matches) {
-      document.querySelectorAll('.f-slot')[Math.max(0, Math.min(SECTIONS.length - 1, i))]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const el = document.querySelectorAll('.f-slot')[Math.max(0, Math.min(SECTIONS.length - 1, i))]; if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      /* sections not drawn yet (content-visibility) only get their real height as the page passes them, so the first
+         glide can stop short: once it settles, glide the rest of the way (at most twice; a touch by the visitor cancels) */
+      let lastY = -1, still = 0, tries = 0, raf = 0;
+      const stop = () => { cancelAnimationFrame(raf); removeEventListener('touchstart', stop); removeEventListener('wheel', stop); };
+      const check = () => {
+        if (Math.abs(scrollY - lastY) < 1) still++; else still = 0;
+        lastY = scrollY;
+        if (still >= 6) {
+          if (Math.abs(el.getBoundingClientRect().top) <= 2 || tries >= 2) { stop(); return; }
+          tries++; still = 0; el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        raf = requestAnimationFrame(check);
+      };
+      addEventListener('touchstart', stop, { passive: true }); addEventListener('wheel', stop, { passive: true });
+      raf = requestAnimationFrame(check);
       return;
     }
     if (busy.current) return;

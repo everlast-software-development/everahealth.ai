@@ -1017,12 +1017,16 @@ html.is-f .f-fo__stores { gap: 8px; }
   }
 
   /* navigation model: the page scrolls; no fixed track, no locks */
-  html.is-f { scroll-snap-type: y proximity; scroll-behavior: smooth; scroll-padding-top: 0; }
+  /* free native scrolling: no snapping (it pulled the page back mid-swipe) and no CSS smooth-scroll (it fights the finger) */
+  html.is-f { scroll-snap-type: none; scroll-behavior: auto; scroll-padding-top: 0; }
   html.is-f, html.is-f body { height: auto; overflow: visible; overscroll-behavior: auto; }
   html.is-f body { overflow-x: clip; }
   html.is-f #main.f-viewport { position: relative; inset: auto; height: auto; overflow: visible; overflow-x: clip; }
   html.is-f .f-track { position: relative; inset: auto; transform: none !important; will-change: auto; }
-  html.is-f .f-slot { height: auto; min-height: 100svh; overflow: visible; scroll-snap-align: start; }
+  html.is-f .f-slot { height: auto; min-height: 100svh; overflow: visible; }
+  /* sections far off screen are not drawn at all until you get close to them (the browser keeps their last size),
+     so each frame of the scroll only paints what is actually on screen */
+  html.is-f .f-slot { content-visibility: auto; contain-intrinsic-size: auto 100svh; }
 
   /* every section (except the hero): in flow, as tall as its content, the blocks stacked on the rhythm */
   html.is-f .f-sec:not(.ev-hero) { position: relative; inset: auto; height: auto; min-height: 100svh; overflow: clip; display: flex; flex-direction: column; gap: var(--s-gap);

@@ -1642,3 +1642,31 @@ html.is-f .f-fo__stores { gap: 8px; }
   html.is-f .f-sc__left { grid-column: 2; grid-row: 2; display: grid; align-content: center; align-self: stretch; max-width: none; margin: 0 0 0 -1px; padding: 14px 22px; border-radius: 0 var(--card-r) var(--card-r) 0; }
   html.is-f .f-sc__tag { display: none; }
 }
+
+/* ── store buttons in the menu and the footer on small screens: the same proportions as the "Get the app" banner ──
+   (taller buttons, a smaller top line than the store name, more padding); desktop is not affected */
+@media (max-width: 1023px) {
+  html.is-f .ev-menu__get .store-btns, html.is-f .f-fo__stores { gap: 12px; }
+  html.is-f .ev-menu__get .store-btn, html.is-f .f-fo__stores .store-btn { --h: 54px; height: 54px; gap: 11px; padding: 0 20px 0 16px; border-radius: 14px; }
+  html.is-f .ev-menu__get .store-btn svg, html.is-f .f-fo__stores .store-btn svg { width: 26px; height: 26px; }
+  html.is-f .ev-menu__get .store-btn span, html.is-f .f-fo__stores .store-btn span { line-height: 1.1; gap: 2px; }
+  html.is-f .ev-menu__get .store-btn small, html.is-f .f-fo__stores .store-btn small { font-size: 10.5px; }
+  html.is-f .ev-menu__get .store-btn b, html.is-f .f-fo__stores .store-btn b { font-size: 18px; }
+}
+/* phones: the two buttons share the width equally on one line, content centred */
+@media (max-width: 430px) {
+  html.is-f .ev-menu__get .store-btns, html.is-f .f-fo__stores { flex-wrap: nowrap; gap: 10px; width: 100%; max-width: 360px; }
+  html.is-f .ev-menu__get .store-btn, html.is-f .f-fo__stores .store-btn { --h: 52px; height: 52px; flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 12px; gap: 9px; }
+  html.is-f .ev-menu__get .store-btn svg, html.is-f .f-fo__stores .store-btn svg { width: 24px; height: 24px; }
+  html.is-f .ev-menu__get .store-btn small, html.is-f .f-fo__stores .store-btn small { font-size: 9.5px; }
+  html.is-f .ev-menu__get .store-btn b, html.is-f .f-fo__stores .store-btn b { font-size: 16.5px; }
+}
+/* the footer card is narrow on every small screen (about 290–300px inside), so there the two buttons always share
+   one line equally, with the content a touch smaller so "Google Play" fits down to 360px */
+@media (max-width: 1023px) {
+  html.is-f .f-fo__stores { flex-wrap: nowrap; gap: 10px; width: 100%; max-width: 360px; }
+  html.is-f .f-fo__stores .store-btn { --h: 52px; height: 52px; flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 9px; gap: 8px; }
+  html.is-f .f-fo__stores .store-btn svg { width: 22px; height: 22px; }
+  html.is-f .f-fo__stores .store-btn small { font-size: 9px; }
+  html.is-f .f-fo__stores .store-btn b { font-size: 15px; }
+}

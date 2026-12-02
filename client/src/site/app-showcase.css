@@ -1,37 +1,51 @@
 /* "Get the app" — a moving wall of app screens that clears for the message */
-html.is-f .aw { overflow: hidden; --ph: min(66vh, 620px); --gap: clamp(24px, 2.6vw, 44px); }
-html.is-f .aw-bg { position: absolute; inset: 0; z-index: 0;
-  background:
-    radial-gradient(60% 70% at 78% 20%, rgba(188,172,255,.35), transparent 65%),
-    radial-gradient(70% 80% at 15% 85%, rgba(146,89,255,.45), transparent 65%),
-    linear-gradient(150deg, #2b1866 0%, #4a1fa8 45%, #6b34d6 75%, #8a5af0 100%); }
-/* the wall */
-html.is-f .aw-wall { position: absolute; inset: 0; z-index: 2; display: flex; justify-content: center; gap: var(--gap); pointer-events: none; }
-html.is-f .aw-col { display: flex; flex-direction: column; gap: var(--gap); width: calc(var(--ph) * 527 / 1100); flex: none; will-change: transform; }
-html.is-f .aw-col img { display: block; width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(20,6,60,.45)); user-select: none; }
+/* --cw: one column's width (a phone min(66vh, 620px) tall). Five columns are wider than the screen, so the outer ones run off the edges */
+html.is-f .aw { overflow: hidden; overflow: clip; --cw: calc(min(66vh, 620px) * 527 / 1100); --gap: clamp(24px, 2.6vw, 44px); }
+/* a soft violet light behind the message */
+html.is-f .aw-glow { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(40% 50% at 50% 50%, rgba(146,89,255,.24), transparent 100%); }
+/* the wall: five equal columns, centred (overflowing evenly on both sides), the same gap between and inside them; it runs edge to edge (no fades, no overlays) */
+html.is-f .aw-wall { position: absolute; inset: 0; z-index: 2; overflow: hidden; overflow: clip; display: flex; justify-content: center; align-items: flex-start; gap: var(--gap); pointer-events: none; }
+html.is-f .aw-col { display: flex; flex-direction: column; gap: var(--gap); width: var(--cw); flex: none; will-change: transform; }
+/* a light, short shadow only — enough to lift the phones off the background */
+html.is-f .aw-col img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 22px rgba(10,4,30,.28)); user-select: none; }
 /* the message */
 html.is-f .aw-copy { position: absolute; z-index: 3; left: 50%; top: 50%; translate: -50% -50%; width: min(860px, calc(100% - 40px)); text-align: center; pointer-events: none; }
 html.is-f .aw--p3 .aw-copy { pointer-events: auto; }
-html.is-f .aw-kick { margin: 0 0 18px; font-size: 14px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--lime); }
-html.is-f .aw-title { margin: 0 0 22px; font-family: var(--font-head); font-weight: 600; font-size: clamp(46px, 5.6vw, 92px); line-height: 1.04; letter-spacing: -.02em; }
+/* kicker and title use the site's own heading classes (f-kicker, f-big) so they match every other section */
+html.is-f .aw .aw-kick { margin: 0 0 20px; }
+html.is-f .aw .aw-title { margin: 0 0 30px; font-size: clamp(56px, 7vw, 116px); line-height: .95; }
 html.is-f .aw-title .f-grad { -webkit-background-clip: text; background-clip: text; }
 html.is-f .aw-w { display: inline-block; white-space: pre; }
 html.is-f .aw-line { margin: 0 auto 32px; max-width: 46ch; font-size: 17px; line-height: 1.7; color: rgba(255,255,255,.78); }
 html.is-f .aw-stores { justify-content: center; }
 
-@media (min-width: 1024px) and (max-height: 800px) { html.is-f .aw { --ph: min(62vh, 500px); } html.is-f .aw-title { font-size: clamp(42px, 5vw, 76px); } }
+@media (min-width: 1024px) and (max-height: 800px) { html.is-f .aw .aw-title { font-size: clamp(52px, 6.2vw, 92px); } }
 @media (max-width: 1023px) {
   html.is-f .f-slot > .f-sec.aw { height: 100svh !important; min-height: 0 !important; padding: 0 !important; }
   html.is-f .f-sec.aw > * { position: absolute !important; }
-  html.is-f .aw { --ph: 52svh; --gap: 16px; }
-  html.is-f .aw-title { font-size: clamp(34px, 8.6vw, 58px); }
+  /* small screens: the same five columns, larger, so the middle three fill the screen and the outer two peek in */
+  html.is-f .aw { --cw: 34vw; --gap: 14px; }
+  html.is-f .aw .aw-title { font-size: clamp(44px, 12vw, 72px); margin-bottom: 22px; }
   html.is-f .aw-line { font-size: 15px; margin-bottom: 24px; }
 }
+@media (max-width: 430px) { html.is-f .aw-kick { font-size: 11px; } }
+/* ── store buttons on small screens: the same black buttons, just better proportioned ──
+   The site-wide small-screen rules make the buttons short (38–40px) while forcing the top line to 12px,
+   so the two lines are almost the same size and squeezed against the edges. Here: taller, balanced type, more padding. */
+@media (max-width: 1023px) {
+  html.is-f .aw .aw-stores { gap: 12px; }
+  html.is-f .aw .aw-stores .store-btn { --h: 54px; height: 54px; gap: 11px; padding: 0 20px 0 16px; border-radius: 14px; }
+  html.is-f .aw .aw-stores .store-btn svg { width: 26px; height: 26px; }
+  html.is-f .aw .aw-stores .store-btn span { line-height: 1.1; gap: 2px; }
+  html.is-f .aw .aw-stores .store-btn small { font-size: 10.5px; }
+  html.is-f .aw .aw-stores .store-btn b { font-size: 18px; }
+}
+/* phones: the two buttons share the width equally on one line, content centred */
 @media (max-width: 430px) {
-  html.is-f .aw-stores { flex-wrap: nowrap; gap: 8px; }
-  html.is-f .aw-stores .store-btn { height: 42px; padding: 0 12px; gap: 8px; }
-  html.is-f .aw-stores .store-btn svg { width: 20px; height: 20px; }
-  html.is-f .aw-stores .store-btn small { font-size: 9px; }
-  html.is-f .aw-stores .store-btn b { font-size: 15px; }
-  html.is-f .aw-kick { font-size: 11px; }
+  html.is-f .aw .aw-stores { flex-wrap: nowrap; gap: 10px; width: 100%; max-width: 360px; margin: 0 auto; }
+  html.is-f .aw .aw-stores .store-btn { --h: 52px; height: 52px; flex: 1 1 0; min-width: 0; justify-content: center; padding: 0 12px; gap: 9px; }
+  html.is-f .aw .aw-stores .store-btn svg { width: 24px; height: 24px; }
+  html.is-f .aw .aw-stores .store-btn small { font-size: 9.5px; }
+  html.is-f .aw .aw-stores .store-btn b { font-size: 16.5px; }
 }
